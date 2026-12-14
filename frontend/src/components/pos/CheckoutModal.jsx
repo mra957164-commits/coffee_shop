@@ -1,11 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
-import { 
-  X, 
-  CreditCard, 
-  Banknote, 
-  QrCode, 
-  CheckCircle2, 
+import {
+  X,
+  CreditCard,
+  Banknote,
+  QrCode,
+  CheckCircle2,
   AlertCircle,
   Receipt,
   Percent,
@@ -29,12 +29,12 @@ import { soundService } from '../../services/soundService';
 import { formatKhmerDisplayAnnouncement } from '../../utils/khmerCurrencyWords';
 
 export const CheckoutModal = ({ isOpen, onClose }) => {
-  const { 
-    cartTotals, 
-    processCheckout, 
-    customerName, 
-    orderType, 
-    setDiscountPercent, 
+  const {
+    cartTotals,
+    processCheckout,
+    customerName,
+    orderType,
+    setDiscountPercent,
     discountPercent,
     linkedCustomer,
     appliedPoints,
@@ -226,8 +226,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
     if (!activeShift) {
       if (showToast) {
         showToast(
-          isKhmer 
-            ? 'មិនអាចគិតប្រាក់បានទេ៖ សូមបើកហាង/វេនជាមុនសិន!' 
+          isKhmer
+            ? 'មិនអាចគិតប្រាក់បានទេ៖ សូមបើកហាង/វេនជាមុនសិន!'
             : 'Cannot complete sale: Store is closed. Please open store first!',
           'error'
         );
@@ -309,11 +309,10 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={toggleSound}
-              className={`p-1.5 rounded-xl border text-xs transition cursor-pointer ${
-                isSoundOn
+              className={`p-1.5 rounded-xl border text-xs transition cursor-pointer ${isSoundOn
                   ? 'bg-slate-100 border-slate-200 text-amber-400 hover:text-amber-300'
                   : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-700'
-              }`}
+                }`}
               title={isSoundOn ? 'Sound Effects Enabled (Click to mute)' : 'Sound Muted (Click to enable)'}
             >
               {isSoundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -375,11 +374,10 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                     key={d}
                     type="button"
                     onClick={() => setDiscountPercent(d)}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${
-                      discountPercent === d
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${discountPercent === d
                         ? 'bg-amber-600 text-slate-900 shadow-sm'
                         : 'bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200'
-                    }`}
+                      }`}
                   >
                     {d === 0 ? 'None' : `${d}%`}
                   </button>
@@ -397,11 +395,10 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={() => setPaymentMethod('CASH')}
-                className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${
-                  paymentMethod === 'CASH'
+                className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${paymentMethod === 'CASH'
                     ? 'bg-amber-50 border-amber-500 text-amber-300 ring-2 ring-amber-500/40 font-bold shadow-md'
                     : 'bg-slate-50/80 border-slate-200 text-slate-500 hover:border-slate-200 hover:text-slate-800'
-                }`}
+                  }`}
               >
                 <Banknote className="w-6 h-6 text-emerald-400" />
                 <span className="text-xs">Physical Cash</span>
@@ -410,11 +407,10 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={() => setPaymentMethod('KHQR')}
-                className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${
-                  paymentMethod === 'KHQR' || paymentMethod === 'QR_CODE'
+                className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${paymentMethod === 'KHQR' || paymentMethod === 'QR_CODE'
                     ? 'bg-rose-50/40 border-rose-500 text-rose-300 ring-2 ring-rose-500/40 font-bold shadow-md'
                     : 'bg-slate-50/80 border-slate-200 text-slate-500 hover:border-slate-200 hover:text-slate-800'
-                }`}
+                  }`}
               >
                 <QrCode className="w-6 h-6 text-rose-400" />
                 <span className="text-xs">KHQR (Bakong)</span>
@@ -423,11 +419,10 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={() => setPaymentMethod('CARD')}
-                className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${
-                  paymentMethod === 'CARD'
+                className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${paymentMethod === 'CARD'
                     ? 'bg-sky-50 border-sky-500 text-sky-300 ring-2 ring-sky-500/40 font-bold shadow-md'
                     : 'bg-slate-50/80 border-slate-200 text-slate-500 hover:border-slate-200 hover:text-slate-800'
-                }`}
+                  }`}
               >
                 <CreditCard className="w-6 h-6 text-sky-400" />
                 <span className="text-xs">Card / Terminal</span>
@@ -487,11 +482,10 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
               {/* Dynamic Change Due Box */}
               <div
-                className={`p-4 rounded-xl border flex items-center justify-between ${
-                  numericTendered >= total
+                className={`p-4 rounded-xl border flex items-center justify-between ${numericTendered >= total
                     ? 'bg-emerald-50 border-emerald-600/50 text-emerald-300'
                     : 'bg-rose-50/40 border-rose-600/50 text-rose-300'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2.5">
                   <Coins className="w-5 h-5" />
@@ -636,15 +630,14 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
                       {/* Live Feedback Card */}
                       {statusMessage && (
-                        <div className={`p-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition animate-fade-in ${
-                          statusMessage.type === 'success'
+                        <div className={`p-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition animate-fade-in ${statusMessage.type === 'success'
                             ? 'bg-emerald-50/80 text-emerald-300 border border-emerald-700/80'
                             : statusMessage.type === 'pending'
-                            ? 'bg-amber-50/60 text-amber-300 border border-amber-200/60'
-                            : statusMessage.type === 'error'
-                            ? 'bg-rose-50/60 text-rose-300 border border-rose-200/60'
-                            : 'bg-slate-50 text-slate-700 border border-slate-200'
-                        }`}>
+                              ? 'bg-amber-50/60 text-amber-300 border border-amber-200/60'
+                              : statusMessage.type === 'error'
+                                ? 'bg-rose-50/60 text-rose-300 border border-rose-200/60'
+                                : 'bg-slate-50 text-slate-700 border border-slate-200'
+                          }`}>
                           <span>{statusMessage.text}</span>
                         </div>
                       )}
@@ -653,6 +646,26 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
                   {/* Clean Modern Action Toolbar */}
                   <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    {/* Demo Mode: Simulate Payment Success */}
+                    <button
+                      type="button"
+                      disabled={isKhqrPaid}
+                      onClick={() => {
+                        setIsKhqrPaid(true);
+                        soundService.playKhmerPaymentSuccessSound({ paymentMethod: 'KHQR', amount: total, currency: 'USD' });
+                        const displayNotice = formatKhmerDisplayAnnouncement(total, 'USD');
+                        setStatusMessage({ type: 'success', text: isKhmer ? `✅ ${displayNotice} (DEMO MODE)` : `✅ Payment Simulated: $${total.toFixed(2)} USD (DEMO MODE)` });
+                        setTimeout(() => {
+                          handleCompleteOrder();
+                        }, 400);
+                      }}
+                      className="px-3.5 py-2 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white rounded-xl text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      title="Demo Mode: Simulate successful payment for testing"
+                    >
+                      <span>🎭</span>
+                      <span>Demo: Simulate Payment</span>
+                    </button>
+
                     {/* Active Manual Status Check */}
                     <button
                       type="button"
@@ -709,8 +722,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                   {terminalStatus === 'READY'
                     ? 'Total Pushed to PAX A920 Terminal'
                     : terminalStatus === 'PROCESSING'
-                    ? 'Reading Smart Chip / Contactless...'
-                    : 'Payment Authorized & Settled!'}
+                      ? 'Reading Smart Chip / Contactless...'
+                      : 'Payment Authorized & Settled!'}
                 </h4>
                 <p className="text-xs text-slate-500 mt-1 font-mono">
                   Amount: <strong className="text-sky-400 text-sm">${total.toFixed(2)}</strong> (Terminal #01)
@@ -774,11 +787,10 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
           {paymentMethod === 'KHQR' || paymentMethod === 'QR_CODE' ? (
             /* Automated Status Bar for Scan Payment: Checks auto only! */
             <div className="flex-2 flex items-center gap-2">
-              <div className={`flex-1 py-3 px-4 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
-                isKhqrPaid 
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-800' 
+              <div className={`flex-1 py-3 px-4 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${isKhqrPaid
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                   : 'bg-emerald-50/80 border-emerald-200 text-emerald-800'
-              }`}>
+                }`}>
                 {isKhqrPaid ? (
                   <>
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
