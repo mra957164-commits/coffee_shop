@@ -37,20 +37,33 @@ public class BakongController {
 
     @PostMapping("/generate-qr")
     public ResponseEntity<?> generateQr(@RequestBody Map<String, Object> body) {
-        String billNumber = (String) body.getOrDefault("billNumber", "ORD-" + System.currentTimeMillis() % 10000);
-        double amount = 0.0;
-        if (body.get("amount") instanceof Number) {
-            amount = ((Number) body.get("amount")).doubleValue();
-        } else if (body.get("amount") instanceof String) {
-            try {
-                amount = Double.parseDouble((String) body.get("amount"));
-            } catch (Exception ignored) {}
+        try {
+            String billNumber = (String) body.getOrDefault("billNumber", "ORD-" + System.currentTimeMillis() % 10000);
+            double amount = 0.0;
+            if (body.get("amount") instanceof Number) {
+                amount = ((Number) body.get("amount")).doubleValue();
+            } else if (body.get("amount") instanceof String) {
+                try {
+                    amount = Double.parseDouble((String) body.get("amount"));
+                } catch (Exception ignored) {}
+            }
+
+            String currency = (String) body.getOrDefault("currency", "USD");
+
+            Map<String, Object> qrData = bakongService.generateKhqr(billNumber, amount, currency);
+
+            // Even if there's an error, return 200 with the error info
+            // This prevents frontend from crashing
+            return ResponseEntity.ok(qrData);
+
+        } catch (Exception e) {
+            System.err.println("[BakongController] QR generation error: " + e.getMessage());
+            return ResponseEntity.ok(Map.of(
+                "success", false,
+                "error", "Internal error: " + e.getMessage(),
+                "message", "Could not generate QR code. Please try again or use cash payment."
+            ));
         }
-
-        String currency = (String) body.getOrDefault("currency", "USD");
-
-        Map<String, Object> qrData = bakongService.generateKhqr(billNumber, amount, currency);
-        return ResponseEntity.ok(qrData);
     }
 
     @PostMapping("/check-payment")

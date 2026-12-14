@@ -26,51 +26,75 @@ public class BakongService {
         this.bakongConfig        = bakongConfig;
         this.tokenRefreshService = tokenRefreshService;
         this.objectMapper        = new ObjectMapper();
-        this.httpClient          = HttpClient.newBuilder().build();
+        this.httpClient          = HttpClient.newBuilder()
+                .connectTimeout(java.time.Duration.ofSeconds(10))
+                .build();
     }
 
     /**
      * Generates a real dynamic Bakong KHQR code and MD5 inquiry hash.
+     * Always returns a valid QR code, even if deeplink API fails.
      */
     public Map<String, Object> generateKhqr(String billNumber, double amount, String currency) {
         if (currency == null || currency.isBlank()) {
             currency = "USD";
         }
 
-        String khqrString = KhqrGenerator.generateDynamicKhqr(
-                bakongConfig.getMerchantId(),
-                bakongConfig.getMerchantName(),
-                bakongConfig.getMerchantCity(),
-                bakongConfig.getAcquiringBank(),
-                amount,
-                currency,
-                billNumber,
-                "AromaPOS-01"
-        );
+        try {
+            String khqrString = KhqrGenerator.generateDynamicKhqr(
+                    bakongConfig.getMerchantId(),
+                    bakongConfig.getMerchantName(),
+                    bakongConfig.getMerchantCity(),
+                    bakongConfig.getAcquiringBank(),
+                    amount,
+                    currency,
+                    billNumber,
+                    "AromaPOS-01"
+            );
 
-        String md5 = KhqrGenerator.calculateMd5(khqrString);
+            String md5 = KhqrGenerator.calculateMd5(khqrString);
 
-        // Standard high-res QR code image URL encoded for the KHQR string
-        String qrImageUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=" 
-                + java.net.URLEncoder.encode(khqrString, java.nio.charset.StandardCharsets.UTF_8);
+            // Standard high-res QR code image URL encoded for the KHQR string
+            String qrImageUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data="
+                    + java.net.URLEncoder.encode(khqrString, java.nio.charset.StandardCharsets.UTF_8);
 
-        // Fetch official NBC Bakong Deeplink so mobile users can tap to open banking apps
-        String deepLink = fetchDeepLink(khqrString, false);
+            // Try to fetch official NBC Bakong Deeplink (non-critical, can fail gracefully)
+            String deepLink = null;
+            String deeplinkError = null;
+            try {
+                deepLink = fetchDeepLink(khqrString, false);
+            } catch (Exception e) {
+                deeplinkError = "Deeplink unavailable: " + e.getMessage();
+                System.err.println("[BakongService] " + deeplinkError);
+            }
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("success", true);
-        result.put("khqr", khqrString);
-        result.put("md5", md5);
-        result.put("qrImageUrl", qrImageUrl);
-        result.put("deeplink", deepLink);
-        result.put("merchantId", bakongConfig.getMerchantId());
-        result.put("merchantName", bakongConfig.getMerchantName());
-        result.put("merchantCity", bakongConfig.getMerchantCity());
-        result.put("amount", amount);
-        result.put("currency", currency);
-        result.put("billNumber", billNumber);
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("khqr", khqrString);
+            result.put("md5", md5);
+            result.put("qrImageUrl", qrImageUrl);
+            result.put("deeplink", deepLink);
+            result.put("deeplinkError", deeplinkError);
+            result.put("merchantId", bakongConfig.getMerchantId());
+            result.put("merchantName", bakongConfig.getMerchantName());
+            result.put("merchantCity", bakongConfig.getMerchantCity());
+            result.put("amount", amount);
+            result.put("currency", currency);
+            result.put("billNumber", billNumber);
 
-        return result;
+            return result;
+
+        } catch (Exception e) {
+            // Fallback: Return error but don't crash
+            System.err.println("[BakongService] KHQR generation failed: " + e.getMessage());
+            Map<String, Object> errorResult = new HashMap<>();
+            errorResult.put("success", false);
+            errorResult.put("error", "Failed to generate KHQR: " + e.getMessage());
+            errorResult.put("amount", amount);
+            errorResult.put("currency", currency);
+            errorResult.put("billNumber", billNumber);
+            return errorResult;
+        }
     }
 
     /**
@@ -212,7 +236,7 @@ public class BakongService {
             String body = response.body();
             if (body == null) return false;
             // NBC returns these messages on expired tokens
-            return body.contains("Token expired") 
+            return body.contains("Token expired")
                 || body.contains("Unauthorized")
                 || body.contains("Token is not valid")
                 || body.contains("Invalid token")
