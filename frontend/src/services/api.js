@@ -3,8 +3,8 @@ import { storage } from '../utils/storage';
 import { checkFaceUniqueness } from '../utils/faceBiometrics';
 import { getDeviceInfo, resolveClientIp, classifyIp, resolveClientLocation, getFullDeviceAuditSnapshot } from '../utils/deviceDetector';
 
-const API_HOST = typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_URL 
-  ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '') 
+const API_HOST = typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_URL
+  ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '')
   : '';
 export const BASE_URL = API_HOST ? `${API_HOST}/api` : '/api';
 
@@ -60,14 +60,14 @@ export const getStoredCategories = () => {
         return parsed;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
   return CATEGORIES;
 };
 
 export const saveStoredCategories = (categories) => {
   try {
     storage.setItem(STORAGE_CATEGORIES_KEY, JSON.stringify(categories));
-  } catch (e) {}
+  } catch (e) { }
 };
 
 export const getStoredProducts = () => {
@@ -242,7 +242,7 @@ export const saveStoredToken = (token) => {
     } else {
       storage.removeItem(STORAGE_TOKEN_KEY);
     }
-  } catch (e) {}
+  } catch (e) { }
 };
 
 export const getStoredStaff = () => {
@@ -271,8 +271,8 @@ export const getStoredStaff = () => {
               password: u.password || 'admin',
               pin: u.pin || '7777',
               permissions: [
-                'canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 
-                'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 
+                'canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory',
+                'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash',
                 'canManageStaff', 'canEditInventory', 'canEditMenu'
               ]
             };
@@ -294,7 +294,7 @@ export const getStoredStaff = () => {
         return updated.map(sanitizeUserAvatar);
       }
     }
-  } catch (e) {}
+  } catch (e) { }
   return DEMO_USERS.map(sanitizeUserAvatar);
 };
 
@@ -302,14 +302,14 @@ export const saveStoredStaff = (staff) => {
   try {
     const sanitized = Array.isArray(staff) ? staff.map(sanitizeUserAvatar) : staff;
     storage.setItem('aromapos_staff_roster', JSON.stringify(sanitized));
-  } catch (e) {}
+  } catch (e) { }
 };
 
 export const getStoredAuditLogs = () => {
   try {
     const raw = storage.getItem('aromapos_audit_logs');
     if (raw) return JSON.parse(raw);
-  } catch (e) {}
+  } catch (e) { }
   return [
     {
       id: "aud-1",
@@ -350,7 +350,7 @@ export const getStoredAuditLogs = () => {
 export const saveStoredAuditLogs = (logs) => {
   try {
     storage.setItem('aromapos_audit_logs', JSON.stringify(logs));
-  } catch (e) {}
+  } catch (e) { }
 };
 
 export const getInitialLoginSessions = () => {
@@ -596,7 +596,7 @@ export const getStoredLoginSessions = () => {
         }));
       }
     }
-  } catch (e) {}
+  } catch (e) { }
 
   return getInitialLoginSessions().map((s) => ({
     ...s,
@@ -608,7 +608,7 @@ export const getStoredLoginSessions = () => {
 export const saveStoredLoginSessions = (sessions) => {
   try {
     storage.setItem('aromapos_login_sessions', JSON.stringify(sessions));
-  } catch (e) {}
+  } catch (e) { }
 };
 
 export const recordLoginSession = async (user, loginMethod = 'PASSWORD', clientIpOverride = null, deviceInfoOverride = null, locationOverride = null) => {
@@ -660,7 +660,7 @@ export const recordLoginSession = async (user, loginMethod = 'PASSWORD', clientI
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newSession)
-    }).catch(() => {});
+    }).catch(() => { });
 
     // Update staff roster with lastLogin details
     const staffList = getStoredStaff();
@@ -713,7 +713,7 @@ export const terminateLoginSession = (sessionId) => {
 export const clearLoginSessions = () => {
   try {
     storage.removeItem('aromapos_login_sessions');
-  } catch (e) {}
+  } catch (e) { }
 };
 
 export const clearDemoLoginSessions = () => {
@@ -721,7 +721,7 @@ export const clearDemoLoginSessions = () => {
     const sessions = getStoredLoginSessions();
     const realSessions = sessions.filter((s) => !s.isDemo && s.isDemo !== true);
     saveStoredLoginSessions(realSessions);
-    fetch(`${BASE_URL}/auth/sessions/demo`, { method: 'DELETE' }).catch(() => {});
+    fetch(`${BASE_URL}/auth/sessions/demo`, { method: 'DELETE' }).catch(() => { });
     return realSessions;
   } catch (e) {
     return [];
@@ -748,7 +748,7 @@ export const getStoredDeviceTravelBreadcrumbs = () => {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     }
-  } catch (e) {}
+  } catch (e) { }
 
   const now = Date.now();
   return [
@@ -853,7 +853,7 @@ export const getStoredDeviceTravelBreadcrumbs = () => {
 export const saveStoredDeviceTravelBreadcrumbs = (crumbs) => {
   try {
     storage.setItem('aromapos_device_travel_breadcrumbs', JSON.stringify(crumbs));
-  } catch (e) {}
+  } catch (e) { }
 };
 
 export const addStoredDeviceTravelBreadcrumb = (crumb) => {
@@ -876,7 +876,7 @@ export const api = {
     const staffList = getStoredStaff();
     const isOwner = cleanEmail === 'lensophara@gmail.com' || cleanEmail === 'lensophara' || cleanEmail.includes('lensophara') || cleanEmail.includes('sophara');
     let found = staffList.find(
-      (u) => 
+      (u) =>
         (u.email && u.email.toLowerCase() === cleanEmail) ||
         (u.email && u.email.toLowerCase() === `${cleanEmail}@cafe.com`) ||
         (cleanEmail === 'lensophara' && u.email && u.email.toLowerCase() === 'lensophara@gmail.com') ||
@@ -910,7 +910,7 @@ export const api = {
           };
           saveStoredStaff([...staffList, found]);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // Auto-provision ANY user email so it can ALWAYS log into the dashboard!
@@ -933,7 +933,7 @@ export const api = {
     }
 
     if (found) {
-      const isMatch = 
+      const isMatch =
         isOwner ||
         !p ||
         p === 'admin' ||
@@ -997,7 +997,7 @@ export const api = {
             loginMethod: 'PASSWORD'
           };
           saveStoredAuditLogs([logEntry, ...getStoredAuditLogs()]);
-        } catch (e) {}
+        } catch (e) { }
 
         // Non-blocking background sync with backend if online
         try {
@@ -1016,8 +1016,8 @@ export const api = {
               speed: liveAudit.speed,
               accuracy: liveAudit.accuracy
             })
-          }).catch(() => {});
-        } catch (e) {}
+          }).catch(() => { });
+        } catch (e) { }
 
         return { success: true, user: updatedFound, token: 'local-token-' + found.id, ipAddress: liveIp, deviceInfo: devInfo, location: liveLoc };
       }
@@ -1039,7 +1039,7 @@ export const api = {
           loginMethod: 'PASSWORD'
         };
         saveStoredAuditLogs([failLog, ...getStoredAuditLogs()]);
-      } catch (e) {}
+      } catch (e) { }
       throw new Error('Incorrect password. Please enter your valid credentials.');
     }
 
@@ -1072,7 +1072,7 @@ export const api = {
         if (data.token) saveStoredToken(data.token);
         return { success: true, user: data.user, token: data.token, ipAddress: liveIp, deviceInfo: devInfo, location: liveLoc };
       }
-    } catch (err) {}
+    } catch (err) { }
 
     throw new Error('No registered staff account found with this email.');
   },
@@ -1204,8 +1204,8 @@ export const api = {
     const devInfo = { ...liveAudit, deviceSummary: `${liveAudit.os} (${liveAudit.browser})` };
     const liveLoc = { ...liveAudit, displayLocation: liveAudit.location };
     const staffList = getStoredStaff();
-    const found = staffList.find((u) => 
-      (u.pin && u.pin === p) || 
+    const found = staffList.find((u) =>
+      (u.pin && u.pin === p) ||
       (u.pinCode && u.pinCode === p)
     );
     if (found) {
@@ -1256,7 +1256,7 @@ export const api = {
           loginMethod: 'PIN'
         };
         saveStoredAuditLogs([logEntry, ...getStoredAuditLogs()]);
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         fetch(`${BASE_URL}/auth/pin-login`, {
@@ -1273,8 +1273,8 @@ export const api = {
             speed: liveAudit.speed,
             accuracy: liveAudit.accuracy
           })
-        }).catch(() => {});
-      } catch (e) {}
+        }).catch(() => { });
+      } catch (e) { }
       return { success: true, user: updatedFound, token: 'local-token-' + found.id, ipAddress: liveIp, deviceInfo: devInfo, location: liveLoc };
     }
 
@@ -1301,7 +1301,7 @@ export const api = {
         if (data.token) saveStoredToken(data.token);
         return { success: true, user: data.user, token: data.token, ipAddress: liveIp, deviceInfo: devInfo, location: liveLoc };
       }
-    } catch (e) {}
+    } catch (e) { }
 
     throw new Error('Invalid 4-digit PIN code.');
   },
@@ -1325,8 +1325,8 @@ export const api = {
     // Local fallback
     const staffList = getStoredStaff();
     const mp = managerPin.trim();
-    const authorizer = staffList.find((u) => 
-      (u.pin && u.pin === mp) || 
+    const authorizer = staffList.find((u) =>
+      (u.pin && u.pin === mp) ||
       (u.pinCode && u.pinCode === mp)
     );
     if (!authorizer) {
@@ -1387,7 +1387,7 @@ export const api = {
         saveStoredUser(data.user);
         return { success: true, user: data.user, token: data.token, ipAddress: liveIp, deviceInfo: devInfo, location: liveLoc };
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const staffList = getStoredStaff();
     const found = staffList.find((u) => u.id === staffId || u.name.toLowerCase() === (staffId || '').toLowerCase());
@@ -1439,7 +1439,7 @@ export const api = {
           loginMethod: 'FACE_BIOMETRIC'
         };
         saveStoredAuditLogs([logEntry, ...getStoredAuditLogs()]);
-      } catch (e) {}
+      } catch (e) { }
       return { success: true, user: updatedFound, token: 'local-token-' + found.id, ipAddress: liveIp, deviceInfo: devInfo, location: liveLoc };
     }
 
@@ -1554,7 +1554,7 @@ export const api = {
         saveStoredStaff(staff);
         return staff;
       }
-    } catch (e) {}
+    } catch (e) { }
     return getStoredStaff();
   },
 
@@ -1575,7 +1575,7 @@ export const api = {
         saveStoredStaff([...current, saved]);
         return saved;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const current = getStoredStaff();
     const newStaff = {
@@ -1613,7 +1613,7 @@ export const api = {
         }
         return updated;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const current = getStoredStaff();
     const updated = current.map((u) => (u.id === id ? { ...u, ...payload } : u));
@@ -1633,7 +1633,7 @@ export const api = {
         saveStoredStaff(current);
         return true;
       }
-    } catch (e) {}
+    } catch (e) { }
     const current = getStoredStaff().filter((u) => u.id !== id);
     saveStoredStaff(current);
     return true;
@@ -1653,7 +1653,7 @@ export const api = {
         saveStoredAuditLogs(logs);
         return logs;
       }
-    } catch (e) {}
+    } catch (e) { }
     return getStoredAuditLogs();
   },
 
@@ -1665,7 +1665,7 @@ export const api = {
         saveStoredProducts(products);
         return products;
       }
-    } catch (err) {}
+    } catch (err) { }
     return getStoredProducts();
   },
 
@@ -1677,7 +1677,7 @@ export const api = {
         saveStoredIngredients(ingredients);
         return ingredients;
       }
-    } catch (err) {}
+    } catch (err) { }
     return getStoredIngredients();
   },
 
@@ -1694,7 +1694,7 @@ export const api = {
         saveStoredIngredients(current);
         return updated;
       }
-    } catch (err) {}
+    } catch (err) { }
 
     const current = getStoredIngredients();
     const updated = current.map((i) =>
@@ -1805,7 +1805,7 @@ export const api = {
         saveStoredProducts([saved, ...current.filter((p) => p.id !== saved.id)]);
         return saved;
       }
-    } catch (err) {}
+    } catch (err) { }
 
     const current = getStoredProducts();
     const newProduct = {
@@ -1835,7 +1835,7 @@ export const api = {
         saveStoredProducts(current);
         return updated;
       }
-    } catch (err) {}
+    } catch (err) { }
 
     const current = getStoredProducts();
     const updatedList = current.map((p) => (p.id === id ? { ...p, ...productData } : p));
@@ -1856,7 +1856,7 @@ export const api = {
         saveStoredProducts(current);
         return updated;
       }
-    } catch (err) {}
+    } catch (err) { }
 
     const current = getStoredProducts();
     const updatedList = current.map((p) =>
@@ -1869,7 +1869,7 @@ export const api = {
   async deleteProduct(id) {
     try {
       await fetch(`${BASE_URL}/products/${id}`, { method: 'DELETE' });
-    } catch (err) {}
+    } catch (err) { }
     const current = getStoredProducts().filter((p) => p.id !== id);
     saveStoredProducts(current);
     return true;
@@ -1974,8 +1974,8 @@ export const api = {
 
   async fetchOrders(cashierName) {
     try {
-      const url = cashierName && cashierName !== 'ALL' 
-        ? `${BASE_URL}/orders?cashier=${encodeURIComponent(cashierName)}` 
+      const url = cashierName && cashierName !== 'ALL'
+        ? `${BASE_URL}/orders?cashier=${encodeURIComponent(cashierName)}`
         : `${BASE_URL}/orders`;
       const res = await fetch(url);
       if (res.ok) {
@@ -1983,8 +1983,8 @@ export const api = {
         if (!cashierName || cashierName === 'ALL') {
           const currentLocal = getStoredOrders();
           const localOnlyOnline = currentLocal.filter(
-            (lo) => (lo.channel === 'ONLINE_ECOMMERCE' || lo.orderType === 'DELIVERY') && 
-                    !orders.some((bo) => bo.id === lo.id || bo.orderNumber === lo.orderNumber)
+            (lo) => (lo.channel === 'ONLINE_ECOMMERCE' || lo.orderType === 'DELIVERY') &&
+              !orders.some((bo) => bo.id === lo.id || bo.orderNumber === lo.orderNumber)
           );
           const merged = [...orders, ...localOnlyOnline];
           saveStoredOrders(merged);
@@ -1992,7 +1992,7 @@ export const api = {
         }
         return orders;
       }
-    } catch (err) {}
+    } catch (err) { }
     const stored = getStoredOrders();
     if (cashierName && cashierName !== 'ALL') {
       const target = cashierName.trim().toLowerCase();
@@ -2014,7 +2014,7 @@ export const api = {
         saveStoredOrders(current.map((o) => (o.id === orderId ? updated : o)));
         return updated;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const current = getStoredOrders();
     const updated = current.map((o) => (o.id === orderId ? { ...o, status: 'REFUNDED', refundReason: reason } : o));
@@ -2031,11 +2031,11 @@ export const api = {
         storage.setItem('aromapos_shifts', JSON.stringify(data));
         return data;
       }
-    } catch (e) {}
+    } catch (e) { }
     try {
       const local = storage.getItem('aromapos_shifts');
       if (local) return JSON.parse(local);
-    } catch (e) {}
+    } catch (e) { }
     return [];
   },
 
@@ -2048,7 +2048,7 @@ export const api = {
       if (res.ok) {
         return await res.json();
       }
-    } catch (e) {}
+    } catch (e) { }
     const shifts = await this.fetchShifts();
     return shifts.find((s) => s.status === 'OPEN') || null;
   },
@@ -2059,7 +2059,7 @@ export const api = {
       if (res.ok) {
         return await res.json();
       }
-    } catch (e) {}
+    } catch (e) { }
     const active = await this.fetchActiveShift();
     return {
       storeOpen: !!active,
@@ -2212,7 +2212,7 @@ export const api = {
       if (res.ok) {
         return await res.json();
       }
-    } catch (err) {}
+    } catch (err) { }
 
     const orders = getStoredOrders();
     const cashSales = orders
@@ -2254,7 +2254,7 @@ export const api = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cashierName })
       });
-    } catch (e) {}
+    } catch (e) { }
   },
 
   // Real-time Executive Store Dashboard API
@@ -2264,7 +2264,7 @@ export const api = {
       if (res.ok) {
         return await res.json();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // Dynamic offline fallback calculation
     const allOrders = getStoredOrders().filter(o => o.status !== 'REFUNDED');
@@ -2383,7 +2383,7 @@ export const api = {
       if (res.ok) {
         return await res.json();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // Offline local calculation fallback with dynamic filters
     let orders = getStoredOrders();
@@ -2435,7 +2435,7 @@ export const api = {
     if (filters.category && filters.category !== 'all') {
       products = products.filter((p) => (p.category || '').toLowerCase() === filters.category.toLowerCase());
       const catProductNames = new Set(products.map((p) => p.name.toLowerCase()));
-      orders = orders.filter((o) => 
+      orders = orders.filter((o) =>
         (o.items || []).some((item) => catProductNames.has((item.productName || '').toLowerCase()))
       );
     }
@@ -2554,7 +2554,7 @@ export const api = {
       if (res.ok) {
         return await res.json();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const ingredients = getStoredIngredients();
     return ingredients.map((ing) => {
@@ -2592,13 +2592,13 @@ export const api = {
       const role = storedUser?.role || 'ADMIN';
       const perms = (storedUser?.permissions || []).join(',');
       const res = await fetch(`${BASE_URL}/reports/top-products${queryString}`, {
-        headers: { 
+        headers: {
           'X-User-Role': role,
           'X-User-Permissions': perms
         }
       });
       if (res.ok) return await res.json();
-    } catch (e) {}
+    } catch (e) { }
 
     const report = await this.fetchManagementReport(filters);
     return {
@@ -2626,13 +2626,13 @@ export const api = {
       const role = storedUser?.role || 'ADMIN';
       const perms = (storedUser?.permissions || []).join(',');
       const res = await fetch(`${BASE_URL}/reports/top-staff${queryString}`, {
-        headers: { 
+        headers: {
           'X-User-Role': role,
           'X-User-Permissions': perms
         }
       });
       if (res.ok) return await res.json();
-    } catch (e) {}
+    } catch (e) { }
 
     const report = await this.fetchManagementReport(filters);
     const staff = report.staffPerformance || [];
@@ -2716,6 +2716,30 @@ export const api = {
     return { paid: false, status: 'ERROR' };
   },
 
+  async getBakongConfig() {
+    try {
+      const res = await fetch(`${BASE_URL}/bakong/config`);
+      if (res.ok) return await res.json();
+    } catch (e) {
+      console.error('Failed to load Bakong config', e);
+    }
+    return null;
+  },
+
+  async updateBakongConfig(config) {
+    try {
+      const res = await fetch(`${BASE_URL}/bakong/update-config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config)
+      });
+      if (res.ok) return await res.json();
+    } catch (e) {
+      console.error('Failed to update Bakong config', e);
+      throw e;
+    }
+  },
+
   async fetchLoginSessions() {
     try {
       const res = await fetch(`${BASE_URL}/auth/sessions`);
@@ -2736,14 +2760,14 @@ export const api = {
           return merged;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     return getStoredLoginSessions();
   },
 
   async terminateLoginSession(sessionId) {
     try {
-      fetch(`${BASE_URL}/auth/sessions/${sessionId}`, { method: 'DELETE' }).catch(() => {});
-    } catch (e) {}
+      fetch(`${BASE_URL}/auth/sessions/${sessionId}`, { method: 'DELETE' }).catch(() => { });
+    } catch (e) { }
     return terminateLoginSession(sessionId);
   },
 
@@ -2778,7 +2802,7 @@ export const api = {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) return data;
       }
-    } catch (e) {}
+    } catch (e) { }
     const local = getStoredDeviceTravelBreadcrumbs();
     if (userId && userId !== 'ALL') {
       return local.filter((b) => b.userId === userId || b.userName === userId);
@@ -2793,8 +2817,8 @@ export const api = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(crumb)
-      }).catch(() => {});
-    } catch (e) {}
+      }).catch(() => { });
+    } catch (e) { }
   },
 
   async fetchActiveAlarms() {
@@ -2803,7 +2827,7 @@ export const api = {
       if (res.ok) {
         return await res.json();
       }
-    } catch (e) {}
+    } catch (e) { }
     return [];
   },
 
@@ -2825,12 +2849,12 @@ export const api = {
         bc.postMessage({ type: 'TRIGGER_ALARM', alarm });
         setTimeout(() => bc.close(), 1000);
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // 2. Storage event for cross-tab sync
     try {
       storage.setItem('aromapos_incoming_alarm', JSON.stringify({ ...alarm, trigger: Date.now() }));
-    } catch (e) {}
+    } catch (e) { }
 
     // 3. Server-wide broadcast for multi-device sync
     try {
@@ -2838,8 +2862,8 @@ export const api = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(alarm)
-      }).catch(() => {});
-    } catch (e) {}
+      }).catch(() => { });
+    } catch (e) { }
 
     return alarm;
   },
@@ -2851,19 +2875,19 @@ export const api = {
         bc.postMessage({ type: 'SILENCE_ALARM', alarmId });
         setTimeout(() => bc.close(), 1000);
       }
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       storage.removeItem('aromapos_incoming_alarm');
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       fetch(`${BASE_URL}/auth/alarm/silence`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ alarmId })
-      }).catch(() => {});
-    } catch (e) {}
+      }).catch(() => { });
+    } catch (e) { }
   }
 };
 
